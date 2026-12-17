@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Now Bar Lockscreen Hider"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="One UI 7 (Galaxy S20) — Compatible LSPosed / Vector"
+        android:textSize="14sp"
+        android:alpha="0.75"
+        android:layout_marginBottom="24dp" />
+
+    <com.google.android.material.materialswitch.MaterialSwitch
+        android:id="@+id/switch_hide_nowbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Masquer la pilule Now Bar (Écran de verrouillage)"
+        android:textSize="16sp"
+        android:paddingVertical="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Garde la carte multimédia active dans le panneau des notifications et sur l'écran de verrouillage standard."
+        android:textSize="13sp"
+        android:alpha="0.7"
+        android:layout_marginBottom="24dp" />
+
+    <Button
+        android:id="@+id/btn_reset"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="RAZ (Remise à zéro des paramètres)"
+        android:layout_marginBottom="12dp" />
+
+    <Button
+        android:id="@+id/btn_restart_ui"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Redémarrer SystemUI (Root)" />
+
+    <TextView
+        android:id="@+id/tv_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:textSize="13sp"
+        android:text="Statut : Prêt" />
+
+</LinearLayout>

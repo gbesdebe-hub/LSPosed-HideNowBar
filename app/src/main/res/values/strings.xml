@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Now Bar Lockscreen Hider</string>
+    <string name="xposed_description">Masque la pilule Now Bar sur l\'écran de verrouillage One UI 7 (Galaxy S20) tout en conservant le lecteur multimédia dans les notifications.</string>
+</resources>
