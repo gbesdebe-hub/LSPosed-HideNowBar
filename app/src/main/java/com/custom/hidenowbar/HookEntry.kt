@@ -134,12 +134,13 @@ class HookEntry : IXposedHookZygoteInit, IXposedHookLoadPackage {
         return isExplicitLockscreen
     }
 
-    private fun hasKeyguardAncestor(view: View): Boolean {
-        var current = view.parent
+        private fun hasKeyguardAncestor(view: View): Boolean {
+        var current: android.view.ViewParent? = view.parent
         var depth = 0
         while (current is View && depth < 14) {
-            val pClass = current.javaClass.name.lowercase()
-            val pRes = getResourceNameSafe(current).lowercase()
+            val v = current as View
+            val pClass = v.javaClass.name.lowercase()
+            val pRes = getResourceNameSafe(v).lowercase()
             val pCombined = "$pClass|$pRes"
 
             if (pCombined.contains("notification_stack") ||
@@ -157,7 +158,7 @@ class HookEntry : IXposedHookZygoteInit, IXposedHookLoadPackage {
             ) {
                 return true
             }
-            current = current.parent
+            current = v.parent
             depth++
         }
         return false
