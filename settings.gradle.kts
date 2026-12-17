@@ -10,7 +10,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://api.xposed.info/") }
+        maven("https://api.xposed.info/")
     }
 }
 rootProject.name = "HideNowBarS20"

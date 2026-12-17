@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreferenceCompat
+        android:key="hide_now_bar_enabled"
+        android:title="Masquer la Now Bar sur l'écran de verrouillage"
+        android:defaultValue="true" />
+    <SwitchPreferenceCompat
+        android:key="debug_log_enabled"
+        android:title="Logs de diagnostic détaillés"
+        android:defaultValue="true" />
+</PreferenceScreen>
