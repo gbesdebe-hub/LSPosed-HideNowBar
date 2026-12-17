@@ -1,56 +1,71 @@
 package com.custom.hidenowbar
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Bundle
-import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var switchHideNowBar: MaterialSwitch
-    private lateinit var btnReset: Button
-    private lateinit var btnRestartUi: Button
+    private lateinit var prefs: SharedPreferences
+    private lateinit var switchEnable: MaterialSwitch
+    private lateinit var switchDebug: MaterialSwitch
     private lateinit var tvStatus: TextView
+    private lateinit var tvModuleInfo: TextView
+
+    companion object {
+        const val PREFS_NAME = "xposed_prefs"
+        const val KEY_ENABLED = "hide_now_bar_enabled"
+        const val KEY_DEBUG = "debug_log_enabled"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        switchHideNowBar = findViewById(R.id.switch_hide_nowbar)
-        btnReset = findViewById(R.id.btn_reset)
-        btnRestartUi = findViewById(R.id.btn_restart_ui)
-        tvStatus = findViewById(R.id.tv_status)
+        switchEnable = findViewById(R.id.switchEnable)
+        switchDebug = findViewById(R.id.switchDebug)
+        tvStatus = findViewById(R.id.tvStatus)
+        tvModuleInfo = findViewById(R.id.tvModuleInfo)
+        val btnReset = findViewById<MaterialButton>(R.id.btnReset)
+        val btnRestartUi = findViewById<MaterialButton>(R.id.btnRestartUi)
 
-        val prefs = PrefsManager.getPrefs(this)
-        val isModuleActive = isXposedModuleActive()
+        @Suppress("DEPRECATION")
+        prefs = try {
+            getSharedPreferences(PREFS_NAME, Context.MODE_WORLD_READABLE)
+        } catch (_: SecurityException) {
+            getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        }
 
-        switchHideNowBar.isChecked = prefs.getBoolean(
-            PrefsManager.KEY_HIDE_NOWBAR,
-            PrefsManager.DEFAULT_HIDE_NOWBAR
-        )
-        updateStatusText(isModuleActive, switchHideNowBar.isChecked)
+        val isModuleActive = isXposedActive()
+        tvModuleInfo.text = if (isModuleActive) {
+            "Statut module : Actif dans LSPosed / Vector (v2)"
+        } else {
+            "Statut module : Non actif (activez-le dans Vector + cochez System UI)"
+        }
 
-        switchHideNowBar.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean(PrefsManager.KEY_HIDE_NOWBAR, isChecked).apply()
-            updateStatusText(isModuleActive, isChecked)
-            Toast.makeText(
-                this,
-                if (isChecked) "Pilule Now Bar masquée" else "Pilule Now Bar restaurée",
-                Toast.LENGTH_SHORT
-            ).show()
+        syncUiFromPrefs()
+
+        switchEnable.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(KEY_ENABLED, isChecked).apply()
+            updateStatusText(isChecked)
+        }
+
+        switchDebug.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean(KEY_DEBUG, isChecked).apply()
         }
 
         btnReset.setOnClickListener {
-            prefs.edit().clear().apply()
-            prefs.edit().putBoolean(
-                PrefsManager.KEY_HIDE_NOWBAR,
-                PrefsManager.DEFAULT_HIDE_NOWBAR
-            ).apply()
-            switchHideNowBar.isChecked = PrefsManager.DEFAULT_HIDE_NOWBAR
-            updateStatusText(isModuleActive, PrefsManager.DEFAULT_HIDE_NOWBAR)
-            Toast.makeText(this, "Paramètres remis à zéro (ON par défaut)", Toast.LENGTH_SHORT).show()
+            prefs.edit()
+                .putBoolean(KEY_ENABLED, true)
+                .putBoolean(KEY_DEBUG, true)
+                .apply()
+            syncUiFromPrefs()
+            Toast.makeText(this, "Paramètres remis à zéro (RAZ)", Toast.LENGTH_SHORT).show()
         }
 
         btnRestartUi.setOnClickListener {
@@ -58,18 +73,28 @@ class MainActivity : AppCompatActivity() {
                 Runtime.getRuntime().exec(arrayOf("su", "-c", "killall com.android.systemui"))
                 Toast.makeText(this, "Redémarrage de SystemUI...", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this, "Échec root : redémarrez SystemUI manuellement", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "Root non accordé : redémarrez le téléphone manuellement", Toast.LENGTH_LONG).show()
             }
         }
     }
 
-    private fun updateStatusText(moduleActive: Boolean, enabled: Boolean) {
-        val stateHook = if (moduleActive) "Actif dans LSPosed/Vector" else "Non détecté (vérifiez le scope SystemUI)"
-        val stateToggle = if (enabled) "ON (Pilule masquée)" else "OFF (Pilule visible)"
-        tvStatus.text = "Module : $stateHook\nRéglage : $stateToggle\nNote : Redémarrez SystemUI après modification."
+    private fun syncUiFromPrefs() {
+        val enabled = prefs.getBoolean(KEY_ENABLED, true)
+        val debug = prefs.getBoolean(KEY_DEBUG, true)
+        switchEnable.isChecked = enabled
+        switchDebug.isChecked = debug
+        updateStatusText(enabled)
     }
 
-    private fun isXposedModuleActive(): Boolean {
-        return false // Hooké dynamiquement par HookEntry pour retourner true
+    private fun updateStatusText(enabled: Boolean) {
+        tvStatus.text = if (enabled) {
+            "État : ON — Pilule Now Bar masquée sur l'écran de verrouillage"
+        } else {
+            "État : OFF — Pilule Now Bar visible normalement"
+        }
+    }
+
+    private fun isXposedActive(): Boolean {
+        return false
     }
 }
